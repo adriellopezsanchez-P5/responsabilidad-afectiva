@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio de Responsabilidad Afectiva - UAEMex</title>
+    <!-- Cargando React y Tailwind -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-rose-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Iconos SVG
+        const Icons = {
+            HeartHandshake: () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08v0c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.79 0l2.96 2.66"/><path d="m18 15-2-2"/><path d="m15 18-2-2"/></svg>,
+            User: () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
+            CheckCircle: () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>,
+            ArrowRight: () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>,
+            Award: () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>,
+            HelpCircle: () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
+            Lock: () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>,
+            AlertCircle: () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>,
+            Eye: () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        };
+
+        const App = () => {
+            const [studentName, setStudentName] = useState("");
+            const [isStarted, setIsStarted] = useState(false);
+            const [currentStep, setCurrentStep] = useState(0);
+            const [score, setScore] = useState(0);
+            const [feedback, setFeedback] = useState(null);
+            const [isFinished, setIsFinished] = useState(false);
+
+            const scenarios = [
+                {
+                    indicator: "Comunicación Efectiva",
+                    desc: "CASO NAZARET Y JERÓNIMO: Llevas meses saliendo con alguien y todo va bien. De pronto, esa persona deja de responder tus mensajes y desaparece sin explicación (Ghosting).",
+                    options: [
+                        { text: "Entender que tiene derecho a su libertad y no pedir explicaciones.", pts: 0, msg: "La libertad no justifica dañar emocionalmente al otro. El Ghosting es una falta de madurez y respeto." },
+                        { text: "Exigirle agresivamente que me conteste para saber qué hice mal.", pts: 0, msg: "Reaccionar con violencia no resuelve la falta de empatía del otro y te quita paz mental." },
+                        { text: "Reconocer que es una falta de respeto al vínculo y priorizar mi autocuidado alejándome.", pts: 1, msg: "¡Correcto! Una relación sana requiere comunicación efectiva, incluso para decir 'adiós'." }
+                    ]
+                },
+                {
+                    indicator: "Acuerdos y Límites",
+                    desc: "CASO JULISSA Y JAIME: Tu pareja estudia mucho y casi no se ven. Te sientes emocionalmente desatendido/a. Al expresárselo, él/ella...",
+                    options: [
+                        { text: "Valida tu sentir y buscan juntos un horario para llamarse y no descuidar la relación.", pts: 1, msg: "¡Excelente! La empatía y la negociación (establecer acuerdos) son pilares de la responsabilidad afectiva." },
+                        { text: "Se justifica diciendo 'mi carrera es más importante, tú deberías entender'.", pts: 0, msg: "Justificarse invalida tus sentimientos. Una relación requiere reciprocidad." },
+                        { text: "No dice nada y al día siguiente falta a la escuela para estar contigo.", pts: 0, msg: "El sacrificio extremo sin diálogo genera culpa, no resuelve el problema de fondo." }
+                    ]
+                },
+                {
+                    indicator: "Respeto a la Persona",
+                    desc: "EL MITO DEL 'NO SOMOS NADA': Sales con alguien sin formalizar un noviazgo. Un día hace algo que te lastima. Al decirle, te responde: 'No te enojes, si al final no somos nada'.",
+                    options: [
+                        { text: "Aceptar su respuesta; las etiquetas lo definen todo.", pts: 0, msg: "Falso. La falta de una etiqueta no da permiso para ser egoísta ni lastimar." },
+                        { text: "Aclarar que todo vínculo humano requiere respeto y cuidado mutuo.", pts: 1, msg: "¡Correcto! Ser responsable afectivamente es hacerse cargo del impacto de nuestras acciones en el otro." },
+                        { text: "Vengarme haciendo lo mismo para que vea que yo tampoco siento nada.", pts: 0, msg: "Entrar en un juego de egos destruye tu propia estabilidad emocional." }
+                    ]
+                },
+                {
+                    indicator: "Apoyo y Compromiso",
+                    desc: "Tu pareja fracasa en un examen importante para la universidad. Está muy triste y te cuenta lo sucedido.",
+                    options: [
+                        { text: "Decirle: 'No es para tanto, ya habrá otra oportunidad'.", pts: 0, msg: "Minimizar su dolor no es apoyo, es invalidación emocional." },
+                        { text: "Decirle: 'Te lo dije, debiste estudiar más en lugar de salir'.", pts: 0, msg: "El reclamo en momentos de vulnerabilidad rompe la confianza y el apoyo." },
+                        { text: "Escucharlo, validar su tristeza y preguntarle cómo puedes apoyarle.", pts: 1, msg: "¡Muy bien! Acompañar sin juzgar es una muestra profunda de apoyo mutuo." }
+                    ]
+                },
+                {
+                    indicator: "Comunicación Efectiva",
+                    desc: "LA LEY DEL HIELO: Tu pareja o amigo se enoja contigo por un malentendido. En lugar de hablar, te deja de hablar por tres días y te ignora en clase.",
+                    options: [
+                        { text: "Es una estrategia válida para que yo reflexione sobre mi error.", pts: 0, msg: "No, la 'ley del hielo' es un castigo emocional y manipulación, no es sano." },
+                        { text: "Es una falta de comunicación que genera ansiedad e incertidumbre.", pts: 1, msg: "¡Exacto! Ignorar al otro rompe el vínculo. Lo sano es pedir tiempo ('hablamos luego') y cumplirlo." },
+                        { text: "Es normal, todos necesitamos espacio cuando estamos enojados.", pts: 0, msg: "El espacio es sano si se avisa. Desaparecer para castigar es irresponsable." }
+                    ]
+                },
+                {
+                    indicator: "Crecimiento y Libertad",
+                    desc: "Tu pareja te pide que dejes de ver a tu mejor amigo/a porque le da celos y siente 'desconfianza'.",
+                    options: [
+                        { text: "Acceder para demostrarle que lo/la amo y que no hay nadie más.", pts: 0, msg: "Ceder ante celos infundados fomenta el control y limita tu libertad." },
+                        { text: "Explicarle que el amor implica confiar en mi libertad y que no dejaré a mis amigos.", pts: 1, msg: "¡Correcto! Una relación sana promueve tu crecimiento y respeta tus otros vínculos." },
+                        { text: "Ocultar mis salidas con mi amigo/a para que mi pareja no se enoje.", pts: 0, msg: "El engaño destruye la relación desde sus cimientos." }
+                    ]
+                },
+                {
+                    indicator: "Comunicación Asertiva (Mensajes 'Yo')",
+                    desc: "Estás molesto porque alguien canceló sus planes contigo a última hora. ¿Cómo lo expresas asertivamente?",
+                    options: [
+                        { text: "Me siento frustrado cuando cancelas a última hora porque ya había organizado mi día.", pts: 1, msg: "¡Excelente! Hablar desde el 'Yo' expresa tu sentir sin atacar a la persona." },
+                        { text: "Tú siempre me cancelas, eres súper egoísta y no te importo.", pts: 0, msg: "Los mensajes 'Tú' atacan a la persona y generan que el otro se ponga a la defensiva." },
+                        { text: "Decir 'no pasa nada' y guardarme el enojo para después.", pts: 0, msg: "No expresar lo que te molesta genera resentimiento acumulado." }
+                    ]
+                },
+                {
+                    indicator: "Asumir Consecuencias",
+                    desc: "Haces un comentario sarcástico sobre el aspecto físico de un amigo y se ofende notoriamente.",
+                    options: [
+                        { text: "Decirle 'Ay, no aguantas nada, era una broma'.", pts: 0, msg: "Esto se llama 'Gaslighting' (manipulación). Invalidas su ofensa haciéndole creer que exagera." },
+                        { text: "Culparlo por ser demasiado sensible.", pts: 0, msg: "Evadir la responsabilidad de tus palabras demuestra falta de empatía." },
+                        { text: "Pedir disculpas sinceramente; el impacto de mis palabras es más importante que mi 'buena intención'.", pts: 1, msg: "¡Muy bien! Hacerse cargo de las propias acciones es la base de la madurez." }
+                    ]
+                },
+                {
+                    indicator: "Acuerdos y Límites",
+                    desc: "Terminaste una relación. Tu ex te pide que sigan siendo amigos y se sigan viendo, pero a ti te duele mucho interactuar con él/ella.",
+                    options: [
+                        { text: "Aceptar ser amigos para no quedar como el 'malo' de la historia.", pts: 0, msg: "Poner la comodidad del otro por encima de tu salud mental no es autocuidado." },
+                        { text: "Poner un límite claro, pedir contacto cero y priorizar mi sanación.", pts: 1, msg: "¡Correcto! Los límites protegen tu energía. Tienes derecho a alejarte para sanar." },
+                        { text: "Dejar de contestarle sin avisar para que se dé cuenta solo/a.", pts: 0, msg: "La comunicación asertiva ('necesito espacio') es mejor que desaparecer de la nada." }
+                    ]
+                },
+                {
+                    indicator: "Responsabilidad Afectiva Integral",
+                    desc: "Sales con alguien y te das cuenta de que tú NO quieres algo formal, pero notas que la otra persona sí se está ilusionando.",
+                    options: [
+                        { text: "Ser honesto/a de inmediato: 'La paso bien, pero no busco una relación formal ahora'.", pts: 1, msg: "¡Excelente! 'El que avisa no traiciona'. Darle la información real le permite decidir qué hacer." },
+                        { text: "Seguir igual, total, yo nunca le prometí que nos íbamos a casar.", pts: 0, msg: "Aprovecharse de los sentimientos ajenos por beneficio propio es éticamente reprobable." },
+                        { text: "Inventar una excusa como 'estoy muy ocupado con la escuela' para alejarme.", pts: 0, msg: "La falta de honestidad deja a la otra persona confundida y con dudas sobre sí misma." }
+                    ]
+                }
+            ];
+
+            const handleAnswer = (pts) => {
+                setScore(score + pts);
+                setFeedback({
+                    msg: scenarios[currentStep].options.find(o => o.pts === pts).msg,
+                    isCorrect: pts === 1,
+                    title: scenarios[currentStep].indicator
+                });
+            };
+
+            const nextStep = () => {
+                if (currentStep < scenarios.length - 1) {
+                    setCurrentStep(currentStep + 1);
+                    setFeedback(null);
+                } else {
+                    setIsFinished(true);
+                }
+            };
+
+            // Regla de evaluación: 2 aciertos = 1 décimo
+            const finalDecimos = Math.floor(score / 2);
+
+            if (!isStarted) {
+                return (
+                    <div className="min-h-screen flex items-center justify-center p-4">
+                        <div className="bg-white p-8 rounded-3xl shadow-xl max-w-md w-full border border-rose-100 fade-in">
+                            <div className="text-center mb-6">
+                                <div className="bg-rose-500 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-rose-200">
+                                    <Icons.HeartHandshake />
+                                </div>
+                                <h1 className="text-2xl font-black text-slate-800 uppercase tracking-tight">Laboratorio de Dilemas</h1>
+                                <p className="text-slate-500 text-sm mt-1">Responsabilidad Afectiva - Módulo III</p>
+                            </div>
+                            
+                            <div className="space-y-4 mb-6">
+                                {/* Bloque de Honestidad y Autoevaluación */}
+                                <div className="bg-amber-50 p-4 rounded-xl border border-amber-200">
+                                    <h3 className="text-sm font-black text-amber-800 mb-1 flex items-center gap-2">
+                                        <Icons.Eye /> Acto de Autoevaluación
+                                    </h3>
+                                    <p className="text-xs text-amber-700 font-medium leading-relaxed">
+                                        No busques la respuesta "socialmente aceptada". Las decisiones deben ser un reflejo de <strong>lo que realmente harías tú</strong>. Este ejercicio es un espejo para conocer tu propia madurez emocional.
+                                    </p>
+                                </div>
+
+                                {/* Bloque de Advertencia de un solo intento */}
+                                <div className="bg-slate-100 p-3 rounded-xl border border-slate-200 flex items-start gap-3">
+                                    <Icons.AlertCircle className="text-slate-500 flex-shrink-0 mt-0.5" />
+                                    <p className="text-[11px] text-slate-600 font-bold leading-tight">
+                                        ATENCIÓN: Solo puedes contestar este laboratorio UNA VEZ. Los envíos con resultados duplicados serán eliminados de la evaluación.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="space-y-4">
+                                <div className="relative">
+                                    <span className="absolute left-3 top-3.5 text-slate-400"><Icons.User /></span>
+                                    <input 
+                                        type="text" 
+                                        placeholder="Apellidos Nombres"
+                                        className="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-rose-500 focus:outline-none font-bold text-slate-700 transition-all"
+                                        value={studentName}
+                                        onChange={(e) => setStudentName(e.target.value)}
+                                    />
+                                </div>
+                                
+                                <button 
+                                    disabled={studentName.trim().length < 5}
+                                    onClick={() => setIsStarted(true)}
+                                    className="w-full bg-rose-600 text-white py-4 rounded-2xl font-black uppercase tracking-widest shadow-lg shadow-rose-200 hover:bg-rose-700 disabled:opacity-50 disabled:shadow-none transition-all flex items-center justify-center gap-2"
+                                >
+                                    Comenzar Reto <Icons.ArrowRight />
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (isFinished) {
+                return (
+                    <div className="min-h-screen flex items-center justify-center p-4">
+                        <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full border-4 border-white overflow-hidden fade-in relative">
+                            <div className="bg-rose-600 p-8 text-white text-center">
+                                <div className="bg-white/20 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <Icons.Award />
+                                </div>
+                                <h2 className="text-xl font-black uppercase tracking-wider">Evaluación Finalizada</h2>
+                                <p className="text-rose-200 text-[10px] font-bold uppercase tracking-widest mt-2">Módulo 3: Responsabilidad Afectiva</p>
+                            </div>
+                            
+                            <div className="p-8">
+                                <div className="mb-6 border-b border-slate-100 pb-4">
+                                    <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest mb-1">Nombre del Alumno:</p>
+                                    <p className="text-lg font-black text-slate-800 uppercase truncate">{studentName}</p>
+                                </div>
+                                
+                                <div className="grid grid-cols-2 gap-4 mb-6 text-center">
+                                    <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">Aciertos</p>
+                                        <p className="text-2xl font-black text-slate-700">{score} <span className="text-sm font-medium text-slate-400">/ 10</span></p>
+                                    </div>
+                                    <div className="bg-rose-50 p-4 rounded-2xl border border-rose-100">
+                                        <p className="text-[10px] text-rose-500 font-bold uppercase tracking-wider mb-1">Décimos</p>
+                                        <p className="text-4xl font-black text-rose-600">{finalDecimos} <span className="text-sm font-bold text-rose-300">/ 5</span></p>
+                                    </div>
+                                </div>
+
+                                <div className="bg-slate-900 text-white p-4 rounded-2xl flex items-center gap-3 mb-4">
+                                    <Icons.Lock />
+                                    <p className="text-[11px] font-bold leading-tight uppercase">
+                                        Este certificado es personal. Captura esta pantalla para tu calificación.
+                                    </p>
+                                </div>
+                                
+                                <p className="text-center text-[10px] text-slate-400 font-bold italic">
+                                    Equivalencia: 2 aciertos = 1 Décimo obtenido.
+                                </p>
+                            </div>
+                            <div className="bg-slate-50 p-4 text-center border-t border-slate-100">
+                                <p className="text-[9px] text-slate-400 font-black tracking-[0.2em] uppercase">Psicología en clase | UAEMex 2024</p>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="min-h-screen flex items-center justify-center p-4">
+                    <div className="bg-white rounded-3xl shadow-xl max-w-md w-full border border-slate-200 overflow-hidden fade-in">
+                        
+                        {/* Progress bar */}
+                        <div className="w-full h-1.5 bg-slate-100">
+                            <div className="h-full bg-rose-500 transition-all duration-300" style={{width: `${((currentStep) / scenarios.length) * 100}%`}}></div>
+                        </div>
+
+                        <div className="bg-rose-600 p-4 text-white flex justify-between items-center font-bold text-xs uppercase tracking-widest">
+                            <span>Dilema {currentStep + 1} / 10</span>
+                            <span className="bg-rose-800 px-3 py-1 rounded-full truncate max-w-[120px]">{studentName.split(' ')[0]}</span>
+                        </div>
+                        
+                        <div className="p-8">
+                            {!feedback ? (
+                                <div className="fade-in">
+                                    <div className="flex items-start gap-3 mb-6">
+                                        <div className="bg-rose-100 p-2 rounded-lg flex-shrink-0 text-rose-600 mt-1"><Icons.HelpCircle /></div>
+                                        <div>
+                                            <h2 className="font-black text-sm text-rose-600 uppercase tracking-widest mb-1">Caso de Análisis</h2>
+                                            <p className="text-slate-700 font-medium leading-relaxed">
+                                                {scenarios[currentStep].desc}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="space-y-3">
+                                        {scenarios[currentStep].options.map((opt, i) => (
+                                            <button 
+                                                key={i} 
+                                                onClick={() => handleAnswer(opt.pts)}
+                                                className="w-full text-left p-4 bg-slate-50 border-2 border-slate-100 rounded-2xl hover:border-rose-400 hover:bg-white hover:shadow-md transition-all text-sm font-bold text-slate-700 group flex items-start gap-3"
+                                            >
+                                                <div className="w-5 h-5 mt-0.5 rounded-full border-2 border-slate-300 flex-shrink-0 group-hover:border-rose-500 flex items-center justify-center transition-colors">
+                                                    <div className="w-2.5 h-2.5 bg-rose-500 rounded-full opacity-0 group-hover:opacity-100"></div>
+                                                </div>
+                                                <span className="leading-snug">{opt.text}</span>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="fade-in">
+                                    <div className={`p-6 rounded-3xl mb-8 border-l-8 ${feedback.isCorrect ? 'bg-emerald-50 border-emerald-500' : 'bg-red-50 border-red-500'}`}>
+                                        <div className="flex items-center gap-2 mb-2">
+                                            <span className={feedback.isCorrect ? 'text-emerald-600' : 'text-red-600'}>
+                                                <Icons.CheckCircle />
+                                            </span>
+                                            <p className={`text-[10px] font-black uppercase tracking-widest ${feedback.isCorrect ? 'text-emerald-700' : 'text-red-700'}`}>
+                                                {feedback.isCorrect ? 'Elección Asertiva' : 'Foco Rojo'}
+                                            </p>
+                                        </div>
+                                        <p className="text-sm font-black text-slate-800 mb-3 uppercase tracking-wide">
+                                            Indicador: <span className="text-rose-600">{feedback.title}</span>
+                                        </p>
+                                        <p className="text-sm text-slate-700 font-medium leading-relaxed border-t border-slate-200/60 pt-3">
+                                            {feedback.msg}
+                                        </p>
+                                    </div>
+                                    
+                                    <button 
+                                        onClick={nextStep}
+                                        className="w-full bg-slate-900 text-white py-4 rounded-2xl font-black uppercase tracking-widest hover:bg-rose-600 transition-all flex items-center justify-center gap-2 shadow-xl shadow-slate-200"
+                                    >
+                                        {currentStep === scenarios.length - 1 ? 'Generar Certificado' : 'Siguiente Dilema'} <Icons.ArrowRight />
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
